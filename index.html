@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CYBER_LANCERS: PROTOCOL_ARCHITECT_V5</title>
+    <style>
+        :root {
+            --neon-purple: #bc13fe;
+            --neon-blue: #00f3ff;
+            --neon-green: #00ff41;
+            --neon-red: #ff3131;
+            --neon-yellow: #f0e64a;
+            --dark-bg: #050505;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            text-transform: uppercase;
+        }
+
+        /* CRT Effect */
+        body::before {
+            content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 100; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            border: 2px solid var(--neon-blue);
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.9);
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.15);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--neon-blue);
+            padding-bottom: 15px;
+        }
+
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab {
+            flex: 1; padding: 15px; text-align: center; background: #111; border: 1px solid #333;
+            cursor: pointer; color: #666; font-weight: bold; transition: 0.3s;
+        }
+        .tab.active { border-color: var(--neon-green); color: var(--neon-green); box-shadow: inset 0 0 10px rgba(0,255,65,0.2); }
+
+        .layout { display: grid; grid-template-columns: 320px 1fr; gap: 25px; }
+
+        .stack-list { display: flex; flex-direction: column; gap: 8px; }
+        .item-box {
+            padding: 15px; background: #0a0a0a; border: 1px solid #333; cursor: pointer;
+            transition: 0.3s; position: relative; font-size: 0.8rem;
+        }
+        .item-box:hover { border-color: var(--neon-blue); transform: scale(1.02); }
+        .item-box.active { background: var(--neon-blue); color: #000; font-weight: bold; border-color: var(--neon-blue); }
+        .item-box.heart { border-left: 5px solid var(--neon-red); }
+
+        .detail-panel {
+            border: 1px solid var(--neon-blue); padding: 30px;
+            background: rgba(0, 5, 20, 0.8); min-height: 650px;
+        }
+
+        .pdu-ribbon {
+            background: var(--neon-purple); color: white; padding: 5px 20px;
+            display: inline-block; margin-bottom: 20px; font-weight: bold;
+        }
+
+        .section { margin-top: 15px; }
+        .section-label { color: var(--neon-yellow); font-size: 0.75rem; border-bottom: 1px solid #333; display: block; padding-bottom: 5px; }
+        .content { font-size: 0.95rem; text-transform: none; line-height: 1.6; margin-top: 5px; color: #ddd; }
+
+        .analogy-box {
+            background: rgba(0, 255, 65, 0.05); border: 1px dashed var(--neon-green);
+            padding: 15px; margin-top: 20px; text-transform: none;
+        }
+
+        .scenario-box {
+            border-left: 4px solid var(--neon-red); padding-left: 15px; 
+            margin-top: 5px; color: #ccc; font-style: italic; background: rgba(255, 49, 49, 0.05);
+        }
+
+        .heart-box {
+            background: rgba(255, 49, 49, 0.1); border: 1px solid var(--neon-red);
+            padding: 15px; margin-top: 20px; text-transform: none;
+        }
+
+        .compare-table {
+            width: 100%; border-collapse: collapse; margin-top: 20px; text-transform: none;
+        }
+        .compare-table th, .compare-table td { border: 1px solid #333; padding: 12px; text-align: left; font-size: 0.85rem; }
+        .compare-table th { color: var(--neon-blue); background: #111; }
+
+        .hidden { display: none; }
+        .highlight-blue { color: var(--neon-blue); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>[ PROTOCOL_ARCHITECT_V5 ]</h1>
+        <div style="font-size: 0.7rem; color: #555;">OSI & TCP/IP DEEP-DIVE // SCENARIOS // PDUs</div>
+    </header>
+
+    <div class="nav-tabs">
+        <div class="tab active" onclick="switchView('osi')" id="tab-osi">1. OSI REFERENCE MODEL</div>
+        <div class="tab" onclick="switchView('tcp')" id="tab-tcp">2. TCP/IP STACK</div>
+        <div class="tab" onclick="switchView('diff')" id="tab-diff">3. COMPARISON</div>
+    </div>
+
+    <!-- VIEW: OSI -->
+    <div id="view-osi" class="layout">
+        <div class="stack-list">
+            <div class="item-box" onclick="showIntel('osi', 7, this)">L7 APPLICATION</div>
+            <div class="item-box" onclick="showIntel('osi', 6, this)">L6 PRESENTATION</div>
+            <div class="item-box" onclick="showIntel('osi', 5, this)">L5 SESSION</div>
+            <div class="item-box heart" onclick="showIntel('osi', 4, this)">L4 TRANSPORT [HEART]</div>
+            <div class="item-box" onclick="showIntel('osi', 3, this)">L3 NETWORK</div>
+            <div class="item-box" onclick="showIntel('osi', 2, this)">L2 DATA LINK</div>
+            <div class="item-box" onclick="showIntel('osi', 1, this)">L1 PHYSICAL</div>
+        </div>
+        <div class="detail-panel">
+            <div class="pdu-ribbon" id="osi-pdu">SELECT LAYER</div>
+            <h2 id="osi-name">OSI_STATION_IDLE</h2>
+            
+            <div class="section">
+                <span class="section-label">>> IN_DEPTH_DESCRIPTION:</span>
+                <div class="content" id="osi-desc">Please select a layer from the stack to begin decryption.</div>
+            </div>
+
+            <div class="section">
+                <span class="section-label">>> COMMON_PROTOCOLS:</span>
+                <div class="content highlight-blue" id="osi-protocols">---</div>
+            </div>
+
+            <div class="section">
+                <span class="section-label">>> BREACH_SCENARIO:</span>
+                <div class="content scenario-box" id="osi-scenario">---</div>
+            </div>
+
+            <div class="section">
+                <span class="section-label">>> FIELD_ANALOGY (THE SHIPPING SYSTEM):</span>
+                <div class="analogy-box" id="osi-analogy">...</div>
+            </div>
+
+            <div class="heart-box hidden" id="osi-heart">
+                <strong>[ THE HEART OF OSI ]:</strong> Layer 4 is the critical pivot. It is the first layer where data is managed purely for the <strong>End User</strong> rather than the <strong>Network Hardware</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW: TCP/IP -->
+    <div id="view-tcp" class="layout hidden">
+        <div class="stack-list">
+            <div class="item-box" onclick="showIntel('tcp', 4, this)">L4 APPLICATION</div>
+            <div class="item-box heart" onclick="showIntel('tcp', 3, this)">L3 TRANSPORT</div>
+            <div class="item-box" onclick="showIntel('tcp', 2, this)">L2 INTERNET</div>
+            <div class="item-box" onclick="showIntel('tcp', 1, this)">L1 NETWORK ACCESS</div>
+        </div>
+        <div class="detail-panel">
+            <div class="pdu-ribbon" id="tcp-pdu">SELECT LAYER</div>
+            <h2 id="tcp-name">TCP_IP_STATION_IDLE</h2>
+            <div class="section">
+                <span class="section-label">>> FUNCTIONAL_DESCRIPTION:</span>
+                <div class="content" id="tcp-desc">Select a practical TCP/IP layer.</div>
+            </div>
+            <div class="section">
+                <span class="section-label">>> PROTOCOLS:</span>
+                <div class="content highlight-blue" id="tcp-protocols">...</div>
+            </div>
+            <div class="section">
+                <span class="section-label">>> BREACH_SCENARIO:</span>
+                <div class="content scenario-box" id="tcp-scenario">...</div>
+            </div>
+            <div class="analogy-box" id="tcp-analogy">...</div>
+        </div>
+    </div>
+
+    <!-- VIEW: DIFFERENCES -->
+    <div id="view-diff" class="hidden">
+        <div class="detail-panel">
+            <h2 style="color:var(--neon-purple)">OSI VS TCP/IP COMPARISON</h2>
+            <table class="compare-table">
+                <thead>
+                    <tr>
+                        <th>OSI LAYER</th>
+                        <th>TCP/IP LAYER</th>
+                        <th>DISTINCTION</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>App, Pres, Session</td><td><strong>Application</strong></td><td>Combined for operational efficiency.</td></tr>
+                    <tr><td>Transport</td><td><strong>Transport</strong></td><td>Both focus on reliable delivery and ports.</td></tr>
+                    <tr><td>Network</td><td><strong>Internet</strong></td><td>Focus on logical IP addressing and routing.</td></tr>
+                    <tr><td>Data Link & Physical</td><td><strong>Network Access</strong></td><td>Focuses on hardware drivers and physical media.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const osiIntel = {
+        7: {
+            name: "APPLICATION LAYER", pdu: "DATA",
+            desc: "The interface between the user and the network. It identifies partners and synchronizes communication.",
+            protocols: "HTTP, HTTPS, FTP, DNS, SMTP, SSH, SNMP",
+            scenario: "SQL Injection: An attacker inserts commands into a website's input field to steal the database.",
+            analogy: "THE LETTER: The actual contents of the message you are writing."
+        },
+        6: {
+            name: "PRESENTATION LAYER", pdu: "DATA",
+            desc: "Handles data formatting, translation, encryption, and compression.",
+            protocols: "SSL, TLS, JPEG, GIF, ASCII, MPEG",
+            scenario: "SSL Stripping: An attacker forces your browser to use unencrypted HTTP instead of HTTPS.",
+            analogy: "THE LANGUAGE: Translating the letter so the receiver can read it."
+        },
+        5: {
+            name: "SESSION LAYER", pdu: "DATA",
+            desc: "Manages, establishes, and terminates connections between applications (Dialogues).",
+            protocols: "NetBIOS, RPC, Sockets, PPTP",
+            scenario: "Session Hijacking: An attacker steals your session cookie to take over your logged-in account.",
+            analogy: "THE PHONE CALL: Picking up, talking, and saying goodbye."
+        },
+        4: {
+            name: "TRANSPORT LAYER", pdu: "SEGMENTS / DATAGRAMS",
+            desc: "The Heart. Handles end-to-end communication, error correction, and flow control (TCP/UDP).",
+            protocols: "TCP, UDP",
+            scenario: "SYN Flood: An attacker overwhelms a server with half-open TCP connection requests.",
+            analogy: "THE TRACKING: Choosing between Certified Mail (TCP) or regular stamps (UDP)."
+        },
+        3: {
+            name: "NETWORK LAYER", pdu: "PACKETS",
+            desc: "Logical addressing and path determination (Routing) across multiple networks.",
+            protocols: "IPv4, IPv6, ICMP (Ping), IPSec, RIP",
+            scenario: "IP Spoofing: An attacker fakes a source IP address to bypass a firewall.",
+            analogy: "THE ENVELOPE: Writing the street address and ZIP code."
+        },
+        2: {
+            name: "DATA LINK LAYER", pdu: "FRAMES",
+            desc: "Physical addressing (MAC) and error detection for data traveling on local hardware.",
+            protocols: "Ethernet, ARP, PPP, Switches, VLANs",
+            scenario: "ARP Spoofing: An attacker links their MAC address to the IP of the default gateway.",
+            analogy: "THE DELIVERY TRUCK: The vehicle moving mail to your local post office."
+        },
+        1: {
+            name: "PHYSICAL LAYER", pdu: "BITS",
+            desc: "The actual hardware, electrical signals, light pulses, or radio waves.",
+            protocols: "WiFi, Fiber, Coaxial, Hubs, DSL",
+            scenario: "Evil Twin: An attacker sets up a fake WiFi hotspot to sniff all physical traffic.",
+            analogy: "THE ROAD: The asphalt the truck drives on. If the road is out, nothing moves."
+        }
+    };
+
+    const tcpIntel = {
+        4: {
+            name: "APPLICATION LAYER", pdu: "DATA",
+            desc: "Combines OSI 5, 6, and 7. Handles data, formatting, and session management in one block.",
+            protocols: "HTTP, DNS, SMTP, SSH",
+            scenario: "Application-level DDoS: Attacking a specific web function to crash the server.",
+            analogy: "THE COMPLETE PACKAGE: Writing and sending the letter in one step."
+        },
+        3: {
+            name: "TRANSPORT LAYER", pdu: "SEGMENTS",
+            desc: "Handles host-to-host communication via Ports.",
+            protocols: "TCP, UDP",
+            scenario: "Port Scanning: Attacker checks which 'doors' are open on your machine.",
+            analogy: "THE SERVICE TYPE: Deciding on Express or Standard delivery."
+        },
+        2: {
+            name: "INTERNET LAYER", pdu: "PACKETS",
+            desc: "Routing packets using IP addresses across network boundaries.",
+            protocols: "IP, ICMP, ARP",
+            scenario: "Ping of Death: Sending massive packets to crash a target system.",
+            analogy: "THE POSTAL ROUTE: The GPS finding the path across cities."
+        },
+        1: {
+            name: "NETWORK ACCESS LAYER", pdu: "FRAMES / BITS",
+            desc: "Hardware interface and physical media transmission.",
+            protocols: "Ethernet, WiFi (802.11)",
+            scenario: "Packet Sniffing: Intercepting raw data frames over an unencrypted hub.",
+            analogy: "THE COURIER: The physical person moving the mail."
+        }
+    };
+
+    function showIntel(type, level, element) {
+        document.querySelectorAll('.item-box').forEach(b => b.classList.remove('active'));
+        element.classList.add('active');
+
+        if(type === 'osi') {
+            const data = osiIntel[level];
+            document.getElementById('osi-name').innerText = data.name;
+            document.getElementById('osi-pdu').innerText = `PDU: ${data.pdu}`;
+            document.getElementById('osi-desc').innerText = data.desc;
+            document.getElementById('osi-protocols').innerText = data.protocols;
+            document.getElementById('osi-scenario').innerText = data.scenario;
+            document.getElementById('osi-analogy').innerText = `ANALOGY: ${data.analogy}`;
+            if(level === 4) document.getElementById('osi-heart').classList.remove('hidden');
+            else document.getElementById('osi-heart').classList.add('hidden');
+        } else {
+            const data = tcpIntel[level];
+            document.getElementById('tcp-name').innerText = data.name;
+            document.getElementById('tcp-pdu').innerText = `PDU: ${data.pdu}`;
+            document.getElementById('tcp-desc').innerText = data.desc;
+            document.getElementById('tcp-protocols').innerText = data.protocols;
+            document.getElementById('tcp-scenario').innerText = data.scenario;
+            document.getElementById('tcp-analogy').innerText = `ANALOGY: ${data.analogy}`;
+        }
+    }
+
+    function switchView(view) {
+        document.getElementById('view-osi').classList.add('hidden');
+        document.getElementById('view-tcp').classList.add('hidden');
+        document.getElementById('view-diff').classList.add('hidden');
+        document.getElementById('tab-osi').classList.remove('active');
+        document.getElementById('tab-tcp').classList.remove('active');
+        document.getElementById('tab-diff').classList.remove('active');
+
+        if(view === 'osi') {
+            document.getElementById('view-osi').classList.remove('hidden');
+            document.getElementById('tab-osi').classList.add('active');
+        } else if(view === 'tcp') {
+            document.getElementById('view-tcp').classList.remove('hidden');
+            document.getElementById('tab-tcp').classList.add('active');
+        } else {
+            document.getElementById('view-diff').classList.remove('hidden');
+            document.getElementById('tab-diff').classList.add('active');
+        }
+    }
+</script>
+
+</body>
+</html>
